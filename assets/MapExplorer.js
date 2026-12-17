@@ -907,11 +907,6 @@ function FeaturePopup({ feature, onClose }) {
                     (0, import_jsx_runtime.jsx)("div", { children: feature.densityNote }),
                 ],
               }),
-            feature.population != null &&
-              (0, import_jsx_runtime.jsx)(SourceLink, {
-                source: populationSource(feature),
-                children: "Population source",
-              }),
             registeredVoters != null &&
               (0, import_jsx_runtime.jsxs)("div", {
                 className: "space-y-1.5",
@@ -969,11 +964,6 @@ function FeaturePopup({ feature, onClose }) {
                 className: "text-sm",
                 children: "Registered voters: count unavailable in this map.",
               }),
-            voterSource &&
-              (0, import_jsx_runtime.jsx)(SourceLink, {
-                source: voterSource,
-                children: "Voter registration source",
-              }),
             feature.parent &&
               (0, import_jsx_runtime.jsxs)("div", {
                 className: "flex items-center gap-2 text-xs",
@@ -990,6 +980,23 @@ function FeaturePopup({ feature, onClose }) {
                     children: ["Town of ", feature.parent],
                   }),
                 ],
+              }),
+          ],
+        }),
+      (feature.population != null || voterSource) &&
+        (0, import_jsx_runtime.jsxs)("footer", {
+          "aria-label": "Data sources",
+          className: "mt-3 border-t border-border",
+          children: [
+            feature.population != null &&
+              (0, import_jsx_runtime.jsx)(SourceLink, {
+                source: populationSource(feature),
+                children: "Population source",
+              }),
+            voterSource &&
+              (0, import_jsx_runtime.jsx)(SourceLink, {
+                source: voterSource,
+                children: "Voter registration source",
               }),
           ],
         }),
