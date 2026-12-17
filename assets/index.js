@@ -26455,80 +26455,119 @@ var cv = [{
 }];
 /* LEGEND | Colors for the visible layers. */
 function LayerLegend({
-  activeLayers: e,
-  layerData: t
+  activeLayers,
+  layerData,
+  colorScheme,
+  onColorSchemeChange
 }) {
-  let [n, r] = (0, y.useState)(!0),
-    i = [];
-  for (let {
-    key: n,
-    dataKey: r
-  } of cv) e.includes(n) && (t[r] || []).forEach(e => {
-    i.push({
-      name: e.name,
-      color: e.color,
-      pop: e.population || e.registeredVoters || null
+  const {jsx: _jsx, jsxs: _jsxs, Fragment: _Fragment} = J;
+  const {useState} = y, motion = $m, AnimatePresence = ya;
+  const ChevronDown = oe, List = he, Palette = ye, cn = q;
+  const COLOR_SCHEMES = $g, SCHEME_HINTS = e_, LAYER_KEYS = cv;
+  const [open, setOpen] = useState(true);
+  const items = [];
+  for (const {
+    key,
+    dataKey
+  } of LAYER_KEYS) {
+    if (!activeLayers.includes(key)) continue;
+    const arr = layerData[dataKey] || [];
+    arr.forEach(item => {
+      items.push({
+        name: item.name,
+        color: item.color,
+        pop: item.population || item.registeredVoters || null
+      });
     });
-  });
-  return i.sort((e, t) => e.name.localeCompare(t.name, void 0, {
-    numeric: !0
-  })), i.length === 0 ? null : (0, J.jsxs)(`div`, {
-    className: `absolute top-4 right-4 z-[900] w-60 bg-card/95 backdrop-blur-sm border border-border rounded-lg shadow-lg overflow-hidden`,
-    children: [(0, J.jsxs)(`button`, {
-      onClick: () => r(e => !e),
-      className: `w-full flex items-center gap-2 px-3 py-2 hover:bg-muted/60 transition-colors`,
-      children: [(0, J.jsx)(he, {
-        className: `w-3.5 h-3.5 text-muted-foreground`
-      }), (0, J.jsx)(`span`, {
-        className: `text-xs font-semibold text-muted-foreground uppercase tracking-wider`,
-        children: `Legend`
-      }), (0, J.jsx)(`span`, {
-        className: `ml-auto text-[10px] text-muted-foreground/70 tabular-nums`,
-        children: i.length
-      }), (0, J.jsx)(oe, {
-        className: q(`w-3.5 h-3.5 text-muted-foreground transition-transform`, n && `rotate-180`)
+  }
+  items.sort((a, b) => a.name.localeCompare(b.name, undefined, {
+    numeric: true
+  }));
+  return _jsxs("div", {
+    className: "absolute top-4 right-4 z-[900] w-60 bg-card/95 backdrop-blur-sm border border-border rounded-lg shadow-lg overflow-hidden",
+    children: [_jsxs("div", {
+      className: "px-3 py-2 border-b border-border",
+      children: [_jsxs("div", {
+        className: "flex items-center gap-2 mb-1.5",
+        children: [_jsx(Palette, {
+          className: "w-3.5 h-3.5 text-muted-foreground"
+        }), _jsx("label", {
+          htmlFor: "boundary-colors",
+          className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider",
+          children: "Boundary Colors"
+        })]
+      }), _jsx("select", {
+        id: "boundary-colors",
+        "aria-describedby": "boundary-color-hint",
+        className: "block w-full h-8 rounded-md border border-input bg-background px-2 text-xs text-foreground cursor-pointer",
+        value: colorScheme,
+        onChange: event => onColorSchemeChange(event.target.value),
+        children: COLOR_SCHEMES.map(scheme => _jsx("option", {
+          value: scheme.key,
+          children: scheme.label
+        }, scheme.key))
+      }), _jsx("p", {
+        id: "boundary-color-hint",
+        className: "mt-1.5 text-[10px] text-muted-foreground leading-snug",
+        children: SCHEME_HINTS[colorScheme]
       })]
-    }), (0, J.jsx)(ya, {
-      initial: !1,
-      children: n && (0, J.jsx)($m.div, {
-        initial: {
-          height: 0,
-          opacity: 0
-        },
-        animate: {
-          height: `auto`,
-          opacity: 1
-        },
-        exit: {
-          height: 0,
-          opacity: 0
-        },
-        transition: {
-          duration: .2,
-          ease: `easeInOut`
-        },
-        className: `overflow-hidden`,
-        children: (0, J.jsx)(`div`, {
-          className: `max-h-[55vh] overflow-y-auto px-2 pb-2 pt-1 space-y-0.5`,
-          children: i.map((e, t) => (0, J.jsxs)(`div`, {
-            className: `flex items-center gap-2 px-1 py-0.5`,
-            children: [(0, J.jsx)(`div`, {
-              className: `w-3 h-3 rounded-sm flex-shrink-0 border border-black/10`,
-              style: {
-                backgroundColor: e.color,
-                opacity: .85
-              }
-            }), (0, J.jsx)(`span`, {
-              className: `text-xs text-muted-foreground truncate flex-1 leading-tight`,
-              title: e.name,
-              children: e.name
-            }), e.pop && (0, J.jsx)(`span`, {
-              className: `text-[10px] text-muted-foreground/50 tabular-nums flex-shrink-0`,
-              children: e.pop.toLocaleString()
-            })]
-          }, e.name + t))
+    }), items.length > 0 && _jsxs(_Fragment, {
+      children: [_jsxs("button", {
+        onClick: () => setOpen(o => !o),
+        className: "w-full flex items-center gap-2 px-3 py-2 hover:bg-muted/60 transition-colors",
+        children: [_jsx(List, {
+          className: "w-3.5 h-3.5 text-muted-foreground"
+        }), _jsx("span", {
+          className: "text-xs font-semibold text-muted-foreground uppercase tracking-wider",
+          children: "Legend"
+        }), _jsx("span", {
+          className: "ml-auto text-[10px] text-muted-foreground/70 tabular-nums",
+          children: items.length
+        }), _jsx(ChevronDown, {
+          className: cn("w-3.5 h-3.5 text-muted-foreground transition-transform", open && "rotate-180")
+        })]
+      }), _jsx(AnimatePresence, {
+        initial: false,
+        children: open && _jsx(motion.div, {
+          initial: {
+            height: 0,
+            opacity: 0
+          },
+          animate: {
+            height: "auto",
+            opacity: 1
+          },
+          exit: {
+            height: 0,
+            opacity: 0
+          },
+          transition: {
+            duration: 0.2,
+            ease: "easeInOut"
+          },
+          className: "overflow-hidden",
+          children: _jsx("div", {
+            className: "max-h-[50vh] overflow-y-auto px-2 pb-2 pt-1 space-y-0.5",
+            children: items.map((item, i) => _jsxs("div", {
+              className: "flex items-center gap-2 px-1 py-0.5",
+              children: [_jsx("div", {
+                className: "w-3 h-3 rounded-sm flex-shrink-0 border border-black/10",
+                style: {
+                  backgroundColor: item.color,
+                  opacity: 0.85
+                }
+              }), _jsx("span", {
+                className: "text-xs text-muted-foreground truncate flex-1 leading-tight",
+                title: item.name,
+                children: item.name
+              }), item.pop && _jsx("span", {
+                className: "text-[10px] text-muted-foreground/50 tabular-nums flex-shrink-0",
+                children: item.pop.toLocaleString()
+              })]
+            }, item.name + i))
+          })
         })
-      })
+      })]
     })]
   });
 }
@@ -30653,32 +30692,6 @@ function BroomeExplorer() {
           }), (0, J.jsx)(`div`, {
             className: `border-t border-border my-3`
           }), (0, J.jsxs)(`div`, {
-            className: `flex items-center gap-2 mb-2 px-1`,
-            children: [(0, J.jsx)(ye, {
-              className: `w-3.5 h-3.5 text-muted-foreground`
-            }), (0, J.jsx)(`span`, {
-              className: `text-xs font-semibold text-muted-foreground uppercase tracking-wider`,
-              children: `Boundary Colors`
-            })]
-          }), (0, J.jsxs)(Kw, {
-            value: colorScheme,
-            onValueChange: setColorScheme,
-            children: [(0, J.jsx)(Jw, {
-              className: `h-9 text-xs`,
-              children: (0, J.jsx)(qw, {})
-            }), (0, J.jsx)(Zw, {
-              children: $g.map(e => (0, J.jsx)($w, {
-                value: e.key,
-                className: `text-xs`,
-                children: e.label
-              }, e.key))
-            })]
-          }), (0, J.jsx)(`p`, {
-            className: `mt-1.5 px-1 text-[11px] text-muted-foreground leading-snug`,
-            children: e_[colorScheme]
-          }), (0, J.jsx)(`div`, {
-            className: `border-t border-border my-3`
-          }), (0, J.jsxs)(`div`, {
             className: `flex items-center gap-2 mb-3 px-1`,
             children: [(0, J.jsx)(me, {
               className: `w-3.5 h-3.5 text-muted-foreground`
@@ -30714,7 +30727,7 @@ function BroomeExplorer() {
         colorScheme: colorScheme
       }), (0, J.jsx)(LayerLegend, {
         activeLayers: activeLayers,
-        layerData: layerData
+        layerData: layerData, colorScheme, onColorSchemeChange: setColorScheme
       })]
     })]
   });
