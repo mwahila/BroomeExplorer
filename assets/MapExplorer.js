@@ -50,6 +50,19 @@ import {
 } from "./map-libraries.js";
 import { cn } from "./index.js";
 
+// ── boundaryMeta ──
+// src/components/map/data/boundaryMeta.js
+
+function boundaryDate(data) {
+  return data
+    ? new Date(data.pulledAt).toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric",
+        day: "numeric",
+      })
+    : "…";
+}
+
 // ── ExplorerLogo ──
 // src/components/map/ExplorerLogo.jsx
 
@@ -1352,19 +1365,6 @@ function useFullDistricts(boundaries, active) {
   );
 }
 
-// ── boundaryMeta ──
-// src/components/map/data/boundaryMeta.js
-
-function boundaryDate(data) {
-  return data
-    ? new Date(data.pulledAt).toLocaleDateString("en-US", {
-        month: "short",
-        year: "numeric",
-        day: "numeric",
-      })
-    : "…";
-}
-
 // ── BroomeCountyMap ──
 // src/components/map/BroomeCountyMap.jsx
 
@@ -1792,11 +1792,6 @@ function BroomeCountyMap({
             feature: selectedFeature,
             onClose,
           }),
-      }),
-      (0, import_jsx_runtime.jsxs)("div", {
-        className:
-          "map-credit absolute bottom-2 left-2 z-[500] text-[10px] text-muted-foreground/60 bg-card/80 backdrop-blur-sm px-2 py-1 rounded",
-        children: ["Broome County GIS · ", boundaryDate(boundaries), " · © Esri"],
       }),
     ],
   });
@@ -3273,7 +3268,7 @@ function PullArea({ children, feed, offsets, slot }) {
 // ── MapExplorer ──
 // src/pages/MapExplorer.jsx
 
-function AboutExplorer({ compact = false }) {
+function AboutExplorer({ boundaries, compact = false }) {
   const dialog = (0, import_react.useRef)(null);
   return (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, {
     children: [
@@ -3324,6 +3319,41 @@ function AboutExplorer({ compact = false }) {
               (0, import_jsx_runtime.jsx)("p", {
                 children:
                   "Search for an address or turn on a map layer. Select an area to see population, population density, and voter registration figures where available.",
+              }),
+              (0, import_jsx_runtime.jsxs)("section", {
+                className: "map-sources",
+                "aria-label": "Map sources",
+                children: [
+                  (0, import_jsx_runtime.jsxs)("div", {
+                    children: [
+                      "Background map ·",
+                      " ",
+                      (0, import_jsx_runtime.jsx)("a", {
+                        href: "https://www.esri.com/",
+                        target: "_blank",
+                        rel: "noopener noreferrer",
+                        children: "Powered by Esri",
+                      }),
+                    ],
+                  }),
+                  (0, import_jsx_runtime.jsxs)("div", {
+                    children: [
+                      "Esri Light Gray Canvas · HERE, Garmin, ©",
+                      " ",
+                      (0, import_jsx_runtime.jsx)("a", {
+                        href: "https://www.openstreetmap.org/copyright",
+                        target: "_blank",
+                        rel: "noopener noreferrer",
+                        children: "OpenStreetMap contributors",
+                      }),
+                    ],
+                  }),
+                  boundaries?.pulledAt &&
+                    (0, import_jsx_runtime.jsxs)("div", {
+                      className: "mt-2",
+                      children: ["Boundaries last updated ", boundaryDate(boundaries)],
+                    }),
+                ],
               }),
               (0, import_jsx_runtime.jsx)("footer", {
                 children: "© 2026 Matthew Wahila. All rights reserved.",
@@ -3483,7 +3513,7 @@ function MapExplorer() {
               (0, import_jsx_runtime.jsx)("header", {
                 className: "panel-header",
                 children: (0, import_jsx_runtime.jsx)("h1", {
-                  children: (0, import_jsx_runtime.jsx)(AboutExplorer, {}),
+                  children: (0, import_jsx_runtime.jsx)(AboutExplorer, { boundaries: feed.data }),
                 }),
               }),
               (0, import_jsx_runtime.jsxs)(PullArea, {
@@ -3511,6 +3541,15 @@ function MapExplorer() {
             onClose: () => nav.clearSelection(),
             searchResult: result,
           }),
+          (0, import_jsx_runtime.jsxs)("div", {
+            className: "map-credit",
+            children: [
+              "Background map · Powered by Esri",
+              (0, import_jsx_runtime.jsx)("span", {
+                children: "© Esri, HERE, Garmin, © OpenStreetMap contributors",
+              }),
+            ],
+          }),
           !mobile && legend,
           mobile &&
             (0, import_jsx_runtime.jsxs)("header", {
@@ -3522,7 +3561,10 @@ function MapExplorer() {
                     feature?.name ||
                     (result
                       ? "Search result"
-                      : (0, import_jsx_runtime.jsx)(AboutExplorer, { compact: true })),
+                      : (0, import_jsx_runtime.jsx)(AboutExplorer, {
+                          boundaries: feed.data,
+                          compact: true,
+                        })),
                 }),
               ],
             }),

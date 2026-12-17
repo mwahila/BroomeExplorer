@@ -687,9 +687,6 @@ body {
 .bottom-0 {
   bottom: 0px;
 }
-.bottom-2 {
-  bottom: 0.5rem;
-}
 .bottom-6 {
   bottom: 1.5rem;
 }
@@ -770,9 +767,6 @@ body {
 }
 .z-\[1\] {
   z-index: 1;
-}
-.z-\[500\] {
-  z-index: 500;
 }
 .z-\[900\] {
   z-index: 900;
@@ -1377,9 +1371,6 @@ body {
 .break-words {
   overflow-wrap: break-word;
 }
-.rounded {
-  border-radius: 0.25rem;
-}
 .rounded-2xl {
   border-radius: 1rem;
 }
@@ -1516,9 +1507,6 @@ body {
 }
 .bg-card {
   background-color: hsl(var(--card));
-}
-.bg-card\/80 {
-  background-color: hsl(var(--card) / 0.8);
 }
 .bg-card\/95 {
   background-color: hsl(var(--card) / 0.95);
@@ -1889,9 +1877,6 @@ body {
 }
 .text-muted-foreground\/50 {
   color: hsl(var(--muted-foreground) / 0.5);
-}
-.text-muted-foreground\/60 {
-  color: hsl(var(--muted-foreground) / 0.6);
 }
 .text-muted-foreground\/70 {
   color: hsl(var(--muted-foreground) / 0.7);
@@ -2471,14 +2456,6 @@ main,
 .legend-row > span:last-child {
   color: hsl(var(--muted-foreground));
 }
-.map-stage .map-credit {
-  pointer-events: none;
-  left: calc(var(--left) + 8px);
-  bottom: calc(var(--bottom) + var(--tabs) + 6px);
-  color: hsl(var(--foreground));
-  max-width: calc(100% - 84px - var(--left) - var(--right));
-  font-size: 14px;
-}
 .map-stage .leaflet-bottom.leaflet-right {
   right: var(--right);
   bottom: calc(var(--bottom) + var(--tabs));
@@ -2794,6 +2771,35 @@ main,
   padding-top: 16px;
   font-size: 14px;
   color: hsl(var(--muted-foreground));
+}
+
+.explorer-about .map-sources {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid hsl(var(--border));
+  font-size: 14px;
+}
+.explorer-about .map-sources a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.map-stage .map-credit {
+  position: absolute;
+  z-index: 500;
+  pointer-events: none;
+  bottom: calc(var(--bottom) + var(--tabs) + 6px);
+  left: calc(var(--left) + 8px);
+  max-width: calc(100% - 84px - var(--left) - var(--right));
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: hsl(var(--foreground));
+  background: hsl(var(--card) / 0.94);
+  font-size: 14px;
+  line-height: 1.25;
+}
+.map-credit span {
+  display: block;
 }
 .file\:border-0::file-selector-button {
   border-width: 0px;
