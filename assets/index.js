@@ -22429,6 +22429,11 @@ function Gh({
           className: `text-[10px] text-muted-foreground`,
           children: [`(`, e.populationNote, `)`]
         })]
+      }), e.densityLabel && J.jsxs("div", {
+        className: "text-xs",
+        children: ["Full district · Density ", e.densityLabel, J.jsx("br", {}), J.jsx("a", {
+          href: e.profileUrl, target: "_blank", rel: "noopener noreferrer", className: "underline", children: "Population source"
+        })]
       }), n != null && (0, J.jsxs)(`div`, {
         className: `space-y-1.5`,
         children: [(0, J.jsxs)(`div`, {
@@ -25321,11 +25326,50 @@ function useVillages() {
     loading: !1
   };
 }
+// Whole-district resident estimates, including residents outside Broome County.
+// Each row lists residents, people per square mile and the source profile.
+// South Mountain uses the 2020 Census and the mapped polygon's approximate
+// spherical area of 0.71407 square miles, including any water in that shape.
+const schoolProfiles = {
+  "AFTON": [3656, 47, "https://censusreporter.org/profiles/97000US3602400-afton-central-school-district-ny/"],
+  "BAINBRIDGE-GUILFORD": [5562, 52.5, "https://censusreporter.org/profiles/97000US3603810-bainbridge-guilford-central-school-district-ny/"],
+  "BINGHAMTON": [48549, 4111, "https://censusreporter.org/profiles/97000US3604870-binghamton-city-school-district-ny/"],
+  "CHENANGO FORKS": [9181, 162.7, "https://censusreporter.org/profiles/97000US3607260-chenango-forks-central-school-district-ny/"],
+  "CHENANGO VALLEY": [12305, 544.5, "https://censusreporter.org/profiles/97000US3607290-chenango-valley-central-school-district-ny/"],
+  "CINCINNATUS": [3187, 22.1, "https://censusreporter.org/profiles/97000US3607560-cincinnatus-central-school-district-ny/"],
+  "DEPOSIT": [2959, 25, "https://censusreporter.org/profiles/97000US3609060-deposit-central-school-district-ny/"],
+  "GREENE": [6506, 50.5, "https://censusreporter.org/profiles/97000US3612750-greene-central-school-district-ny/"],
+  "HARPURSVILLE": [4264, 46.6, "https://censusreporter.org/profiles/97000US3613710-harpursville-central-school-district-ny/"],
+  "JOHNSON CITY": [18797, 860.6, "https://censusreporter.org/profiles/97000US3615900-johnson-city-central-school-district-ny/"],
+  "MAINE-ENDWELL": [14357, 289.3, "https://censusreporter.org/profiles/97000US3618150-maine-endwell-central-school-district-ny/"],
+  "MARATHON": [4696, 44.5, "https://censusreporter.org/profiles/97000US3618450-marathon-central-school-district-ny/"],
+  "NEWARK VALLEY": [7417, 51.7, "https://censusreporter.org/profiles/97000US3620670-newark-valley-central-school-district-ny/"],
+  "SOUTH MOUNTAIN": [469, 657, "https://www.prisonpolicy.org/origin/ny/2020/school.html"],
+  "SUSQUEHANNA VALLEY": [9821, 159.6, "https://censusreporter.org/profiles/97000US3628380-susquehanna-valley-central-school-district-ny/"],
+  "UNION-ENDICOTT": [30950, 1061.2, "https://censusreporter.org/profiles/97000US3610710-union-endicott-central-school-district-ny/"],
+  "VESTAL": [34695, 674.7, "https://censusreporter.org/profiles/97000US3629610-vestal-central-school-district-ny/"],
+  "WHITNEY POINT": [8568, 61.6, "https://censusreporter.org/profiles/97000US3631380-whitney-point-central-school-district-ny/"],
+  "WINDSOR": [10417, 88.8, "https://censusreporter.org/profiles/97000US3602730-windsor-central-school-district-ny/"],
+};
+
+function schoolStats(name) {
+  const row = schoolProfiles[name];
+  if (!row) return {};
+  const [population, density, profileUrl] = row;
+  const approximate = name === "SOUTH MOUNTAIN";
+  return {
+    population, density, profileUrl,
+    populationNote: approximate ? "2020 Census" : "ACS 2020–24",
+    densityLabel: (approximate ? "≈" : "") + density.toLocaleString() + "/mi²",
+  };
+}
+
 function useSchoolDistricts() {
   let [e] = (0, y.useState)(() => boundaryData.schoolDistricts.map((e, t) => {
     let n = Mg(e);
     return n ? {
       name: `${Ag(e.properties.NAME)} School District`,
+      ...schoolStats(e.properties.NAME),
       color: Rg[t % Rg.length],
       coordinates: n.coords,
       isMulti: n.isMulti,
@@ -25485,12 +25529,15 @@ var $g = [{
     key: `population`,
     label: `By population size`
   }, {
+    key: `density`, label: `By density (schools)`
+  }, {
     key: `political`,
     label: `By political leaning`
   }],
   e_ = {
     random: `Every boundary gets its own color`,
     population: `Light = smaller population, dark = larger`,
+    density: `School districts only · darker blue means more residents per mi². Figures cover full districts.`,
     political: `Red = Conservative, blue = Liberal`
   },
   t_ = `#94a3b8`,
@@ -25532,6 +25579,21 @@ function d_(e) {
 /* LAYER COLORS | Apply the selected palette. */
 function applyColorScheme(e, t) {
   if (!e || t === `random` || !e.length) return e;
+  const scheme = t, items = e;
+  // Log scaling keeps the rural districts distinguishable from each other.
+  if (scheme === "density") {
+    const values = items.filter(item => item.density > 0).map(item => Math.log(item.density));
+    if (!values.length) return items;
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    return items.map(item => ({
+      ...item,
+      color: item.density > 0
+        ? c_(high === low ? 1 : (Math.log(item.density) - low) / (high - low))
+        : t_,
+    }));
+  }
+
   if (t === `population`) {
     let t = e.map(e => e.population).filter(e => e > 0);
     if (!t.length) return e;
@@ -25673,7 +25735,7 @@ function b_({
         children: e.name
       }), e.population && (0, J.jsxs)(`p`, {
         className: `text-[11px] text-gray-500`,
-        children: [`Population: `, e.population.toLocaleString()]
+        children: [`Population: `, e.population.toLocaleString(), e.densityLabel && ` · ${e.densityLabel} (full district)`]
       }), e.registeredVoters != null && (0, J.jsxs)(`p`, {
         className: `text-[11px] text-gray-500`,
         children: [`Registered voters: `, e.registeredVoters.toLocaleString()]
@@ -26476,6 +26538,7 @@ function LayerLegend({
       items.push({
         name: item.name,
         color: item.color,
+        densityLabel: item.densityLabel,
         pop: item.population || item.registeredVoters || null
       });
     });
@@ -26562,7 +26625,7 @@ function LayerLegend({
                 children: item.name
               }), item.pop && _jsx("span", {
                 className: "text-[10px] text-muted-foreground/50 tabular-nums flex-shrink-0",
-                children: item.pop.toLocaleString()
+                children: colorScheme === "density" && item.densityLabel ? item.densityLabel : item.pop.toLocaleString()
               })]
             }, item.name + i))
           })
