@@ -2379,6 +2379,9 @@ main,
   font-size: 16px;
   font-weight: 650;
 }
+.desktop-panel .panel-header h1 {
+  font-size: 18px;
+}
 .panel-label {
   margin: 12px 0;
   font-weight: 600;
@@ -2727,6 +2730,70 @@ main,
   .tools-panel .panel-header {
     min-height: calc(60px + var(--top));
   }
+}
+
+/* About Broome Explorer */
+.explorer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.explorer-brand:hover {
+  color: hsl(var(--primary));
+}
+.explorer-about {
+  margin: auto;
+  padding: 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: 18px;
+  background: hsl(var(--card));
+  color: hsl(var(--foreground));
+  width: min(390px, 91vw);
+  max-height: 85dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+  font:
+    400 15px/1.55 system-ui,
+    sans-serif;
+  box-shadow: 0 16px 60px #0003;
+}
+.explorer-about::backdrop {
+  background: rgb(4 12 24 / 52%);
+}
+.explorer-about > div {
+  padding: 24px;
+}
+.explorer-about .icon-button {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  cursor: pointer;
+}
+.explorer-about > div > svg {
+  margin: auto;
+  width: 64px;
+  height: 64px;
+}
+.explorer-about h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.explorer-about p {
+  margin-top: 12px;
+}
+.explorer-about footer {
+  border-top: 1px solid hsl(var(--border));
+  margin-top: 20px;
+  padding-top: 16px;
+  font-size: 14px;
+  color: hsl(var(--muted-foreground));
 }
 .file\:border-0::file-selector-button {
   border-width: 0px;

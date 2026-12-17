@@ -17,7 +17,6 @@ import {
   Layers,
   List,
   LoaderCircle,
-  Map as Map$1,
   MapPin,
   Menu,
   Overlay,
@@ -33,6 +32,7 @@ import {
   motion,
   require_jsx_runtime,
   require_react,
+  require_react_dom,
   useLocation,
   useNavigate,
   useReducedMotion,
@@ -50,10 +50,54 @@ import {
 } from "./map-libraries.js";
 import { cn } from "./index.js";
 
+// ── ExplorerLogo ──
+// src/components/map/ExplorerLogo.jsx
+
+var import_react = __toESM(require_react(), 1);
+var import_react_dom = __toESM(require_react_dom(), 1);
+var import_jsx_runtime = require_jsx_runtime();
+function ExplorerLogo() {
+  return (0, import_jsx_runtime.jsxs)("svg", {
+    width: "44",
+    height: "44",
+    viewBox: "0 0 100 100",
+    "aria-hidden": "true",
+    className: "shrink-0",
+    children: [
+      (0, import_jsx_runtime.jsx)("path", {
+        fill: "#0cb4a5",
+        d: "M40 44 37 18 7 19 10 39 13 44 12 53 9 53 10 81H93L86 75V51H62V43Z",
+      }),
+      (0, import_jsx_runtime.jsx)("path", {
+        fill: "#0783ca",
+        d: "M10 81 9 62 Q18 56 28 64 T45 66 Q58 60 66 67 T86 66V75L93 81Z",
+      }),
+      (0, import_jsx_runtime.jsx)("path", {
+        fill: "none",
+        stroke: "#acf8ff",
+        strokeWidth: "3.5",
+        d: "M9 62 Q18 56 28 64 T45 66 Q58 60 66 67 T86 66 M45 66 Q34 62 31 52 T19 40",
+      }),
+      (0, import_jsx_runtime.jsx)("path", {
+        fill: "#ffbf22",
+        stroke: "#092344",
+        strokeWidth: "3",
+        strokeLinejoin: "round",
+        d: "M45 66C40 58 28 45 28 34a17 17 0 0 1 34 0C62 45 50 58 45 66Z",
+      }),
+      (0, import_jsx_runtime.jsx)("circle", {
+        cx: "45",
+        cy: "34",
+        r: "7",
+        fill: "#092344",
+      }),
+    ],
+  });
+}
+
 // ── useAddressSearch ──
 // src/components/map/useAddressSearch.jsx
 
-var import_react = __toESM(require_react(), 1);
 var BASE = "https://gis.broomecountyny.gov/arcgis/rest/services/elections/br_elections/MapServer";
 var SCHOOL_BASE =
   "https://gis.broomecountyny.gov/arcgis/rest/services/br_promise_zone_BUCS/MapServer";
@@ -192,7 +236,6 @@ async function searchAddress(address) {
 // ── AddressSearch ──
 // src/components/map/AddressSearch.jsx
 
-var import_jsx_runtime = require_jsx_runtime();
 function AddressSearch({ onResult, onClear, result, query, setQuery }) {
   const [loading, setLoading] = (0, import_react.useState)(false);
   const [error, setError] = (0, import_react.useState)(null);
@@ -1367,6 +1410,7 @@ function makeLabelIcon(text, color) {
     iconAnchor: [0, 0],
   });
 }
+var countyLabel = makeLabelIcon("Broome County", "#374151");
 var LabelMarker = import_react.memo(function LabelMarker({ item }) {
   const pos = getLabelPosition(item);
   if (!pos) return null;
@@ -1719,6 +1763,14 @@ function BroomeCountyMap({
             zoom,
           }),
           (0, import_jsx_runtime.jsx)(CountyOutline, { municipalities: outline }),
+          outline.length > 0 &&
+            activeLayers.length === 0 &&
+            (0, import_jsx_runtime.jsx)(Marker, {
+              position: COUNTY_CENTER,
+              icon: countyLabel,
+              interactive: false,
+              keyboard: false,
+            }),
           searchResult &&
             (0, import_jsx_runtime.jsx)(Marker, {
               title: "Search result",
@@ -3221,6 +3273,69 @@ function PullArea({ children, feed, offsets, slot }) {
 // ── MapExplorer ──
 // src/pages/MapExplorer.jsx
 
+function AboutExplorer({ compact = false }) {
+  const dialog = (0, import_react.useRef)(null);
+  return (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, {
+    children: [
+      (0, import_jsx_runtime.jsxs)("button", {
+        className: "explorer-brand",
+        "aria-label": "About Broome Explorer",
+        "aria-haspopup": "dialog",
+        onClick: () => dialog.current.showModal(),
+        children: [
+          !compact && (0, import_jsx_runtime.jsx)(ExplorerLogo, {}),
+          (0, import_jsx_runtime.jsxs)("span", {
+            children: [
+              "Broome Explorer",
+              !compact &&
+                (0, import_jsx_runtime.jsx)("span", {
+                  className: "block text-sm font-normal text-muted-foreground",
+                  children: "Interactive Boundary Map",
+                }),
+            ],
+          }),
+        ],
+      }),
+      (0, import_react_dom.createPortal)(
+        (0, import_jsx_runtime.jsx)("dialog", {
+          ref: dialog,
+          className: "explorer-about",
+          "aria-labelledby": "about-title",
+          onClick: (event) => {
+            if (event.target === event.currentTarget) dialog.current.close();
+          },
+          children: (0, import_jsx_runtime.jsxs)("div", {
+            children: [
+              (0, import_jsx_runtime.jsx)("button", {
+                className: "icon-button",
+                "aria-label": "Close About",
+                onClick: () => dialog.current.close(),
+                children: (0, import_jsx_runtime.jsx)(X, { size: 20 }),
+              }),
+              (0, import_jsx_runtime.jsx)(ExplorerLogo, {}),
+              (0, import_jsx_runtime.jsx)("h2", {
+                id: "about-title",
+                children: "Broome Explorer",
+              }),
+              (0, import_jsx_runtime.jsx)("p", {
+                children:
+                  "Explore towns, villages, school districts, and election districts across Broome County, New York.",
+              }),
+              (0, import_jsx_runtime.jsx)("p", {
+                children:
+                  "Search for an address or turn on a map layer. Select an area to see population, population density, and voter registration figures where available.",
+              }),
+              (0, import_jsx_runtime.jsx)("footer", {
+                children: "© 2026 Matthew Wahila. All rights reserved.",
+              }),
+            ],
+          }),
+        }),
+        document.body,
+      ),
+    ],
+  });
+}
 var icons = {
   Search,
   Layers,
@@ -3259,7 +3374,7 @@ function MapExplorer() {
     () => matchMedia("(max-width: 767.98px)").matches,
   );
   const [sidebarOpen, setSidebarOpen] = (0, import_react.useState)(true);
-  const [active, setActive] = (0, import_react.useState)(["municipalities"]);
+  const [active, setActive] = (0, import_react.useState)([]);
   const [colorScheme, setColorScheme] = (0, import_react.useState)("random");
   const [query, setQuery] = (0, import_react.useState)("");
   const [expanded, setExpanded] = (0, import_react.useState)(true);
@@ -3365,26 +3480,11 @@ function MapExplorer() {
             },
             className: "desktop-panel bg-card border-r border-border",
             children: [
-              (0, import_jsx_runtime.jsxs)("header", {
+              (0, import_jsx_runtime.jsx)("header", {
                 className: "panel-header",
-                children: [
-                  (0, import_jsx_runtime.jsx)(Map$1, {
-                    className: "text-primary",
-                    size: 24,
-                  }),
-                  (0, import_jsx_runtime.jsxs)("div", {
-                    children: [
-                      (0, import_jsx_runtime.jsx)("h1", {
-                        className: "font-semibold",
-                        children: "Broome County",
-                      }),
-                      (0, import_jsx_runtime.jsx)("p", {
-                        className: "text-muted-foreground",
-                        children: "Interactive Boundary Map",
-                      }),
-                    ],
-                  }),
-                ],
+                children: (0, import_jsx_runtime.jsx)("h1", {
+                  children: (0, import_jsx_runtime.jsx)(AboutExplorer, {}),
+                }),
               }),
               (0, import_jsx_runtime.jsxs)(PullArea, {
                 offsets,
@@ -3418,7 +3518,11 @@ function MapExplorer() {
               children: [
                 (feature || result || tab) && back,
                 (0, import_jsx_runtime.jsx)("h1", {
-                  children: feature?.name || (result ? "Search result" : "Broome County Explorer"),
+                  children:
+                    feature?.name ||
+                    (result
+                      ? "Search result"
+                      : (0, import_jsx_runtime.jsx)(AboutExplorer, { compact: true })),
                 }),
               ],
             }),
