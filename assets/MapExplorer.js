@@ -458,9 +458,312 @@ function layerIconFor(layerKey) {
   return name ? LAYER_ICONS[name] : null;
 }
 
+// ── enrollment ──
+// src/components/map/enrollment.js
+
+var ENROLLMENT_NOTE = "2026";
+var VILLAGE_ESTIMATE_NOTE = "2026 est.";
+var ESTIMATED_VILLAGES = new Set([
+  "Village of Deposit",
+  "Village of Lisle",
+  "Village of Whitney Point",
+]);
+var RAW = {
+  electionDistricts: {
+    "Barker 1": [158, 429, 15, 10, 36, 197, 845],
+    "Barker 2": [168, 501, 20, 5, 47, 269, 1010],
+    "Binghamton 1": [416, 528, 27, 8, 61, 293, 1333],
+    "Binghamton 2": [376, 435, 20, 5, 53, 303, 1192],
+    "Binghamton 3": [307, 567, 18, 5, 53, 272, 1222],
+    "Chenango 1": [426, 564, 26, 4, 49, 385, 1454],
+    "Chenango 2": [288, 514, 20, 8, 65, 287, 1182],
+    "Chenango 3": [400, 510, 19, 5, 57, 359, 1350],
+    "Chenango 4": [452, 521, 26, 3, 63, 313, 1378],
+    "Chenango 5": [307, 402, 24, 9, 43, 241, 1026],
+    "Chenango 6": [301, 446, 13, 3, 40, 275, 1078],
+    "Chenango 7": [309, 463, 9, 1, 29, 238, 1049],
+    "City 1": [255, 136, 2, 3, 16, 172, 584],
+    "City 2": [467, 214, 9, 13, 31, 333, 1067],
+    "City 3": [519, 227, 8, 18, 41, 406, 1219],
+    "City 4": [562, 218, 13, 13, 23, 294, 1123],
+    "City 5": [405, 185, 16, 13, 37, 223, 879],
+    "City 6": [428, 127, 17, 12, 29, 263, 876],
+    "City 7": [501, 154, 8, 9, 44, 200, 916],
+    "City 8": [561, 141, 7, 13, 28, 306, 1056],
+    "City 9": [376, 139, 8, 16, 25, 254, 818],
+    "City 10": [624, 267, 15, 45, 60, 537, 1548],
+    "City 11": [610, 285, 12, 38, 65, 466, 1476],
+    "City 12": [217, 84, 3, 8, 16, 144, 472],
+    "City 13": [717, 263, 21, 26, 38, 502, 1567],
+    "City 14": [250, 111, 9, 14, 19, 239, 642],
+    "City 15": [540, 312, 18, 13, 60, 336, 1279],
+    "City 16": [592, 351, 18, 13, 85, 380, 1439],
+    "City 17": [457, 244, 7, 13, 43, 211, 975],
+    "City 18": [414, 305, 15, 7, 32, 217, 990],
+    "City 19": [87, 31, 1, 1, 2, 64, 186],
+    "City 20": [493, 190, 4, 10, 38, 215, 950],
+    "City 21": [54, 21, 1, 2, 4, 28, 110],
+    "City 22": [622, 414, 10, 11, 50, 294, 1401],
+    "City 23": [511, 240, 15, 22, 41, 371, 1200],
+    "City 24": [430, 216, 12, 12, 37, 295, 1002],
+    "City 25": [509, 280, 11, 15, 35, 294, 1144],
+    "City 26": [541, 294, 12, 16, 40, 313, 1216],
+    "City 27": [476, 309, 30, 11, 44, 338, 1208],
+    "City 28": [240, 93, 2, 17, 20, 201, 573],
+    "City 29": [15, 11, 0, 0, 3, 7, 36],
+    "Colesville 1": [342, 849, 42, 10, 71, 444, 1758],
+    "Colesville 2": [278, 813, 28, 7, 62, 413, 1601],
+    "Conklin 1": [215, 369, 15, 5, 55, 233, 892],
+    "Conklin 2": [254, 426, 21, 4, 39, 232, 976],
+    "Conklin 3": [258, 422, 13, 3, 47, 232, 975],
+    "Conklin 4": [177, 353, 14, 9, 38, 230, 821],
+    "Dickinson 1": [278, 275, 16, 7, 52, 235, 863],
+    "Dickinson 2": [379, 335, 28, 2, 33, 266, 1043],
+    "Dickinson 3": [403, 352, 24, 3, 41, 284, 1107],
+    "Dickinson 4": [105, 127, 3, 1, 20, 79, 335],
+    "Fenton 1": [484, 535, 15, 5, 56, 344, 1439],
+    "Fenton 2": [147, 241, 18, 2, 17, 107, 532],
+    "Fenton 3": [272, 579, 17, 15, 55, 337, 1275],
+    "Fenton 4": [343, 645, 25, 4, 57, 349, 1423],
+    "Kirkwood 1": [238, 347, 10, 4, 31, 161, 791],
+    "Kirkwood 2": [151, 266, 15, 1, 17, 152, 602],
+    "Kirkwood 3": [427, 669, 34, 6, 60, 431, 1627],
+    "Kirkwood 4": [193, 438, 8, 5, 28, 187, 859],
+    "Lisle 1": [323, 959, 25, 10, 82, 415, 1814],
+    "Maine 1": [291, 493, 20, 8, 53, 331, 1196],
+    "Maine 2": [281, 538, 29, 10, 49, 309, 1216],
+    "Maine 3": [389, 598, 34, 7, 70, 360, 1458],
+    "Nanticoke 1": [187, 526, 38, 4, 40, 238, 1033],
+    "Sanford 1": [339, 903, 17, 4, 85, 348, 1696],
+    "Triangle 1": [194, 357, 18, 5, 38, 221, 833],
+    "Triangle 2": [224, 504, 10, 6, 49, 248, 1041],
+    "Union 1": [476, 344, 15, 11, 40, 354, 1240],
+    "Union 2": [469, 323, 22, 11, 37, 380, 1242],
+    "Union 3": [415, 292, 17, 12, 45, 381, 1162],
+    "Union 4": [460, 280, 18, 18, 51, 440, 1267],
+    "Union 5": [377, 315, 23, 4, 33, 276, 1028],
+    "Union 6": [358, 268, 16, 7, 30, 286, 965],
+    "Union 7": [421, 257, 11, 12, 39, 316, 1056],
+    "Union 8": [427, 342, 21, 4, 40, 339, 1173],
+    "Union 9": [348, 371, 14, 0, 34, 278, 1045],
+    "Union 10": [452, 366, 22, 10, 57, 342, 1249],
+    "Union 11": [402, 329, 29, 13, 40, 343, 1156],
+    "Union 12": [497, 301, 7, 14, 42, 412, 1273],
+    "Union 13": [581, 202, 19, 22, 41, 480, 1345],
+    "Union 14": [378, 321, 8, 14, 53, 322, 1096],
+    "Union 15": [431, 320, 11, 7, 32, 268, 1069],
+    "Union 16": [469, 343, 19, 9, 46, 343, 1229],
+    "Union 17": [340, 340, 15, 8, 54, 301, 1058],
+    "Union 18": [433, 428, 17, 1, 50, 343, 1272],
+    "Union 19": [231, 195, 4, 5, 32, 168, 635],
+    "Union 20": [502, 562, 27, 8, 46, 380, 1525],
+    "Union 21": [147, 220, 11, 3, 16, 132, 529],
+    "Union 22": [360, 408, 20, 2, 39, 269, 1098],
+    "Union 23": [432, 367, 15, 4, 35, 289, 1142],
+    "Union 24": [479, 439, 18, 3, 56, 285, 1280],
+    "Union 25": [362, 340, 10, 4, 40, 235, 991],
+    "Union 26": [350, 362, 15, 3, 34, 228, 992],
+    "Union 27": [420, 358, 14, 9, 36, 249, 1086],
+    "Union 28": [268, 210, 14, 10, 39, 239, 780],
+    "Union 29": [369, 406, 13, 1, 39, 281, 1109],
+    "Union 30": [345, 329, 20, 5, 39, 240, 978],
+    "Union 31": [381, 355, 19, 6, 54, 295, 1110],
+    "Union 32": [351, 274, 12, 6, 40, 303, 986],
+    "Union 33": [191, 139, 7, 4, 15, 167, 523],
+    "Union 34": [376, 381, 9, 4, 35, 227, 1032],
+    "Union 35": [322, 404, 9, 0, 33, 232, 1e3],
+    "Union 36": [227, 301, 9, 2, 35, 160, 734],
+    "Vestal 1": [265, 407, 14, 1, 38, 234, 959],
+    "Vestal 2": [352, 373, 17, 4, 40, 319, 1105],
+    "Vestal 3": [224, 260, 18, 2, 26, 239, 769],
+    "Vestal 4": [386, 333, 15, 7, 39, 332, 1112],
+    "Vestal 5": [311, 191, 10, 4, 20, 210, 746],
+    "Vestal 6": [419, 372, 12, 2, 44, 241, 1090],
+    "Vestal 7": [377, 351, 19, 2, 47, 299, 1095],
+    "Vestal 8": [367, 318, 17, 2, 47, 295, 1046],
+    "Vestal 9": [432, 256, 8, 3, 47, 301, 1047],
+    "Vestal 10": [325, 204, 4, 4, 25, 256, 818],
+    "Vestal 11": [1249, 247, 10, 10, 20, 841, 2377],
+    "Vestal 12": [1016, 293, 8, 2, 10, 836, 2165],
+    "Vestal 13": [351, 540, 23, 5, 45, 320, 1284],
+    "Vestal 14": [312, 424, 18, 4, 45, 285, 1088],
+    "Vestal 15": [318, 306, 5, 2, 24, 260, 915],
+    "Vestal 16": [318, 360, 12, 0, 42, 237, 969],
+    "Vestal 17": [103, 165, 3, 1, 27, 101, 400],
+    "Vestal 18": [650, 344, 12, 3, 37, 402, 1448],
+    "Windsor 1": [255, 578, 32, 3, 33, 272, 1173],
+    "Windsor 2": [235, 510, 27, 2, 53, 306, 1133],
+    "Windsor 3": [262, 609, 26, 5, 53, 277, 1232],
+    "Windsor 4": [153, 263, 9, 4, 28, 151, 608],
+  },
+  villages: {
+    "Village of Endicott": [2976, 2079, 122, 75, 275, 2433, 7960],
+    "Village of Johnson City": [3516, 2552, 131, 84, 339, 2784, 9406],
+    "Village of Port Dickinson": [403, 352, 24, 3, 41, 284, 1107],
+    "Village of Windsor": [153, 263, 9, 4, 28, 151, 608],
+    "Village of Deposit": [110, 294, 6, 1, 28, 113, 552],
+    "Village of Lisle": [42, 124, 3, 1, 11, 54, 235],
+    "Village of Whitney Point": [143, 294, 10, 4, 30, 160, 641],
+  },
+  legislative: {
+    1: [2303, 4463, 173, 50, 374, 2449, 9812],
+    2: [2119, 4074, 155, 46, 363, 2180, 8937],
+    3: [2106, 3265, 131, 40, 373, 1896, 7811],
+    4: [4560, 2007, 74, 37, 213, 3345, 10236],
+    5: [3303, 3711, 155, 24, 398, 2729, 10320],
+    6: [3062, 2350, 123, 70, 323, 2542, 8470],
+    7: [2997, 3446, 175, 64, 368, 2558, 9608],
+    8: [3766, 3574, 158, 47, 411, 2610, 10566],
+    9: [1968, 4354, 172, 52, 406, 2260, 9212],
+    10: [3402, 3522, 142, 47, 437, 2392, 9942],
+    11: [3109, 1967, 79, 83, 283, 2213, 7734],
+    12: [3170, 2878, 166, 44, 352, 2393, 9003],
+    13: [3698, 1402, 80, 94, 249, 2197, 7720],
+    14: [2794, 1149, 68, 147, 223, 2142, 6523],
+    15: [3723, 1995, 96, 100, 291, 2212, 8417],
+  },
+  assembly: {
+    121: [22938, 39256, 1691, 452, 3902, 23963, 92202],
+    123: [34095, 23398, 1079, 718, 3056, 24494, 86840],
+    124: [24302, 38859, 1619, 454, 3794, 24072, 93100],
+    131: [26853, 37260, 2193, 507, 3532, 27496, 97841],
+  },
+  senate: {
+    51: [68758, 85081, 4756, 1310, 8336, 62159, 230400],
+    52: [86650, 55911, 2552, 1545, 7104, 57001, 210763],
+  },
+  congressional: { 19: [193141, 172075, 10684, 4041, 20282, 153127, 553350] },
+};
+function toEnrollment(row) {
+  if (!row) return null;
+  const [dem, rep, con, wor, oth, blank, total] = row;
+  return {
+    dem,
+    rep,
+    con,
+    wor,
+    oth,
+    blank,
+    total,
+  };
+}
+function getEnrollment(kind, key) {
+  const table = RAW[kind];
+  return toEnrollment(table?.[key] ?? table?.[Number(key)]);
+}
+function getMunicipalityEnrollment(municipality) {
+  const prefix = `${municipality} `;
+  const rows = Object.entries(RAW.electionDistricts)
+    .filter(([name]) => name.startsWith(prefix))
+    .map(([, row]) => row);
+  if (!rows.length) return null;
+  return toEnrollment(
+    rows.reduce((sum, row) => sum.map((count, i) => count + row[i]), [0, 0, 0, 0, 0, 0, 0]),
+  );
+}
+
+// ── boundarySources ──
+// src/components/map/boundarySources.js
+
+var county = "https://gis.broomecountyny.gov/arcgis/rest/services/elections/";
+function populationSource(feature) {
+  const { layerKey, name, profileUrl } = feature;
+  if (profileUrl)
+    return {
+      url: profileUrl,
+      note: "Full school district",
+    };
+  const number = name.match(/\d+/)?.[0];
+  switch (layerKey) {
+    case "municipalities":
+    case "villages":
+      return {
+        url: county + "Redistricting_2020_basemap/MapServer/3",
+        note:
+          "Broome County GIS · POP2020" +
+          (name === "Village of Deposit"
+            ? " · Broome portion only"
+            : feature.type === "town"
+              ? " · Includes village residents"
+              : ""),
+      };
+    case "legislative":
+      return {
+        url: county + "Redistricting_2020_EDs_basemap/MapServer",
+        note: "Broome County GIS · Sum of 2020 election district populations",
+      };
+    case "assembly":
+      return {
+        url: `https://censusreporter.org/profiles/62000US36${number}-assembly-district-${number}-ny/`,
+        note: "Census Reporter · ACS 2020–24",
+      };
+    case "stateSenate":
+      return {
+        url: `https://censusreporter.org/profiles/61000US36${number.padStart(3, "0")}-state-senate-district-${number}-ny/`,
+        note: "Census Reporter · ACS 2020–24",
+      };
+    case "congressional":
+      return {
+        url: `https://datausa.io/profile/geo/congressional-district-${number}-ny`,
+        note: "Data USA · ACS 2020–24",
+      };
+    default:
+      return null;
+  }
+}
+function registrationSource({ layerKey, name }) {
+  const district = {
+    assembly: "assembly",
+    stateSenate: "senate",
+    congressional: "congressional",
+  }[layerKey];
+  const notes = {
+    electionDistricts: "Broome County report",
+    legislative: "Broome County · Sum of election districts",
+    municipalities: "Broome County · Sum of election districts",
+    villages: ESTIMATED_VILLAGES.has(name)
+      ? "Broome County · Estimated from the town total using the village’s share of the 2020 population."
+      : "Broome County · Village election districts",
+  };
+  if (!district && !notes[layerKey]) return null;
+  return {
+    url: `https://elections.ny.gov/enrollment-${district || "election"}-district`,
+    note: "NYS Board of Elections · Nov 1, 2026" + (district ? "" : " · " + notes[layerKey]),
+  };
+}
+
 // ── FeaturePopup ──
 // src/components/map/FeaturePopup.jsx
 
+function SourceLink({ source, children }) {
+  if (!source) return null;
+  return (0, import_jsx_runtime.jsxs)("div", {
+    className: "text-sm leading-snug",
+    children: [
+      (0, import_jsx_runtime.jsxs)("a", {
+        href: source.url,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        className: "gap-1.5 underline underline-offset-4 font-medium text-foreground",
+        children: [
+          children,
+          (0, import_jsx_runtime.jsx)("span", {
+            "aria-hidden": "true",
+            children: "↗",
+          }),
+          (0, import_jsx_runtime.jsx)("span", {
+            className: "sr-only",
+            children: " (opens in a new tab)",
+          }),
+        ],
+      }),
+      (0, import_jsx_runtime.jsx)("div", {
+        className: "text-muted-foreground",
+        children: source.note,
+      }),
+    ],
+  });
+}
 var LAYER_LABELS = {
   municipalities: (f) => f.type,
   villages: () => "village",
@@ -499,6 +802,7 @@ var PARTY_ROWS = [
 ];
 function FeaturePopup({ feature, onClose }) {
   if (!feature) return null;
+  const voterSource = registrationSource(feature);
   const registeredVoters = feature.registeredVoters ?? feature.partyBreakdown?.total ?? null;
   const LayerIcon = feature.layerKey ? layerIconFor(feature.layerKey) : null;
   const label = feature.layerKey ? LAYER_LABELS[feature.layerKey]?.(feature) : feature.type;
@@ -567,7 +871,7 @@ function FeaturePopup({ feature, onClose }) {
           }),
         ],
       }),
-      (registeredVoters != null || feature.population || feature.parent) &&
+      (voterSource || feature.population || feature.parent) &&
         (0, import_jsx_runtime.jsxs)("div", {
           className: "mt-3 pt-3 border-t border-border space-y-2",
           children: [
@@ -599,16 +903,14 @@ function FeaturePopup({ feature, onClose }) {
                 children: [
                   "Density ",
                   feature.densityLabel,
-                  (0, import_jsx_runtime.jsx)("br", {}),
-                  feature.densityNote ||
-                    (0, import_jsx_runtime.jsx)("a", {
-                      href: feature.profileUrl,
-                      target: "_blank",
-                      rel: "noopener noreferrer",
-                      className: "underline",
-                      children: "Full district · Population source",
-                    }),
+                  feature.densityNote &&
+                    (0, import_jsx_runtime.jsx)("div", { children: feature.densityNote }),
                 ],
+              }),
+            feature.population != null &&
+              (0, import_jsx_runtime.jsx)(SourceLink, {
+                source: populationSource(feature),
+                children: "Population source",
               }),
             registeredVoters != null &&
               (0, import_jsx_runtime.jsxs)("div", {
@@ -660,6 +962,17 @@ function FeaturePopup({ feature, onClose }) {
                       ),
                     }),
                 ],
+              }),
+            voterSource &&
+              registeredVoters == null &&
+              (0, import_jsx_runtime.jsx)("p", {
+                className: "text-sm",
+                children: "Registered voters: count unavailable in this map.",
+              }),
+            voterSource &&
+              (0, import_jsx_runtime.jsx)(SourceLink, {
+                source: voterSource,
+                children: "Voter registration source",
               }),
             feature.parent &&
               (0, import_jsx_runtime.jsxs)("div", {
@@ -2055,210 +2368,6 @@ function getDistrictPopulation(layerKey, district) {
         populationNote: note,
       }
     : {};
-}
-
-// ── enrollment ──
-// src/components/map/enrollment.js
-
-var ENROLLMENT_NOTE = "2026";
-var VILLAGE_ESTIMATE_NOTE = "2026 est.";
-var ESTIMATED_VILLAGES = new Set([
-  "Village of Deposit",
-  "Village of Lisle",
-  "Village of Whitney Point",
-]);
-var RAW = {
-  electionDistricts: {
-    "Barker 1": [158, 429, 15, 10, 36, 197, 845],
-    "Barker 2": [168, 501, 20, 5, 47, 269, 1010],
-    "Binghamton 1": [416, 528, 27, 8, 61, 293, 1333],
-    "Binghamton 2": [376, 435, 20, 5, 53, 303, 1192],
-    "Binghamton 3": [307, 567, 18, 5, 53, 272, 1222],
-    "Chenango 1": [426, 564, 26, 4, 49, 385, 1454],
-    "Chenango 2": [288, 514, 20, 8, 65, 287, 1182],
-    "Chenango 3": [400, 510, 19, 5, 57, 359, 1350],
-    "Chenango 4": [452, 521, 26, 3, 63, 313, 1378],
-    "Chenango 5": [307, 402, 24, 9, 43, 241, 1026],
-    "Chenango 6": [301, 446, 13, 3, 40, 275, 1078],
-    "Chenango 7": [309, 463, 9, 1, 29, 238, 1049],
-    "City 1": [255, 136, 2, 3, 16, 172, 584],
-    "City 2": [467, 214, 9, 13, 31, 333, 1067],
-    "City 3": [519, 227, 8, 18, 41, 406, 1219],
-    "City 4": [562, 218, 13, 13, 23, 294, 1123],
-    "City 5": [405, 185, 16, 13, 37, 223, 879],
-    "City 6": [428, 127, 17, 12, 29, 263, 876],
-    "City 7": [501, 154, 8, 9, 44, 200, 916],
-    "City 8": [561, 141, 7, 13, 28, 306, 1056],
-    "City 9": [376, 139, 8, 16, 25, 254, 818],
-    "City 10": [624, 267, 15, 45, 60, 537, 1548],
-    "City 11": [610, 285, 12, 38, 65, 466, 1476],
-    "City 12": [217, 84, 3, 8, 16, 144, 472],
-    "City 13": [717, 263, 21, 26, 38, 502, 1567],
-    "City 14": [250, 111, 9, 14, 19, 239, 642],
-    "City 15": [540, 312, 18, 13, 60, 336, 1279],
-    "City 16": [592, 351, 18, 13, 85, 380, 1439],
-    "City 17": [457, 244, 7, 13, 43, 211, 975],
-    "City 18": [414, 305, 15, 7, 32, 217, 990],
-    "City 19": [87, 31, 1, 1, 2, 64, 186],
-    "City 20": [493, 190, 4, 10, 38, 215, 950],
-    "City 21": [54, 21, 1, 2, 4, 28, 110],
-    "City 22": [622, 414, 10, 11, 50, 294, 1401],
-    "City 23": [511, 240, 15, 22, 41, 371, 1200],
-    "City 24": [430, 216, 12, 12, 37, 295, 1002],
-    "City 25": [509, 280, 11, 15, 35, 294, 1144],
-    "City 26": [541, 294, 12, 16, 40, 313, 1216],
-    "City 27": [476, 309, 30, 11, 44, 338, 1208],
-    "City 28": [240, 93, 2, 17, 20, 201, 573],
-    "City 29": [15, 11, 0, 0, 3, 7, 36],
-    "Colesville 1": [342, 849, 42, 10, 71, 444, 1758],
-    "Colesville 2": [278, 813, 28, 7, 62, 413, 1601],
-    "Conklin 1": [215, 369, 15, 5, 55, 233, 892],
-    "Conklin 2": [254, 426, 21, 4, 39, 232, 976],
-    "Conklin 3": [258, 422, 13, 3, 47, 232, 975],
-    "Conklin 4": [177, 353, 14, 9, 38, 230, 821],
-    "Dickinson 1": [278, 275, 16, 7, 52, 235, 863],
-    "Dickinson 2": [379, 335, 28, 2, 33, 266, 1043],
-    "Dickinson 3": [403, 352, 24, 3, 41, 284, 1107],
-    "Dickinson 4": [105, 127, 3, 1, 20, 79, 335],
-    "Fenton 1": [484, 535, 15, 5, 56, 344, 1439],
-    "Fenton 2": [147, 241, 18, 2, 17, 107, 532],
-    "Fenton 3": [272, 579, 17, 15, 55, 337, 1275],
-    "Fenton 4": [343, 645, 25, 4, 57, 349, 1423],
-    "Kirkwood 1": [238, 347, 10, 4, 31, 161, 791],
-    "Kirkwood 2": [151, 266, 15, 1, 17, 152, 602],
-    "Kirkwood 3": [427, 669, 34, 6, 60, 431, 1627],
-    "Kirkwood 4": [193, 438, 8, 5, 28, 187, 859],
-    "Lisle 1": [323, 959, 25, 10, 82, 415, 1814],
-    "Maine 1": [291, 493, 20, 8, 53, 331, 1196],
-    "Maine 2": [281, 538, 29, 10, 49, 309, 1216],
-    "Maine 3": [389, 598, 34, 7, 70, 360, 1458],
-    "Nanticoke 1": [187, 526, 38, 4, 40, 238, 1033],
-    "Sanford 1": [339, 903, 17, 4, 85, 348, 1696],
-    "Triangle 1": [194, 357, 18, 5, 38, 221, 833],
-    "Triangle 2": [224, 504, 10, 6, 49, 248, 1041],
-    "Union 1": [476, 344, 15, 11, 40, 354, 1240],
-    "Union 2": [469, 323, 22, 11, 37, 380, 1242],
-    "Union 3": [415, 292, 17, 12, 45, 381, 1162],
-    "Union 4": [460, 280, 18, 18, 51, 440, 1267],
-    "Union 5": [377, 315, 23, 4, 33, 276, 1028],
-    "Union 6": [358, 268, 16, 7, 30, 286, 965],
-    "Union 7": [421, 257, 11, 12, 39, 316, 1056],
-    "Union 8": [427, 342, 21, 4, 40, 339, 1173],
-    "Union 9": [348, 371, 14, 0, 34, 278, 1045],
-    "Union 10": [452, 366, 22, 10, 57, 342, 1249],
-    "Union 11": [402, 329, 29, 13, 40, 343, 1156],
-    "Union 12": [497, 301, 7, 14, 42, 412, 1273],
-    "Union 13": [581, 202, 19, 22, 41, 480, 1345],
-    "Union 14": [378, 321, 8, 14, 53, 322, 1096],
-    "Union 15": [431, 320, 11, 7, 32, 268, 1069],
-    "Union 16": [469, 343, 19, 9, 46, 343, 1229],
-    "Union 17": [340, 340, 15, 8, 54, 301, 1058],
-    "Union 18": [433, 428, 17, 1, 50, 343, 1272],
-    "Union 19": [231, 195, 4, 5, 32, 168, 635],
-    "Union 20": [502, 562, 27, 8, 46, 380, 1525],
-    "Union 21": [147, 220, 11, 3, 16, 132, 529],
-    "Union 22": [360, 408, 20, 2, 39, 269, 1098],
-    "Union 23": [432, 367, 15, 4, 35, 289, 1142],
-    "Union 24": [479, 439, 18, 3, 56, 285, 1280],
-    "Union 25": [362, 340, 10, 4, 40, 235, 991],
-    "Union 26": [350, 362, 15, 3, 34, 228, 992],
-    "Union 27": [420, 358, 14, 9, 36, 249, 1086],
-    "Union 28": [268, 210, 14, 10, 39, 239, 780],
-    "Union 29": [369, 406, 13, 1, 39, 281, 1109],
-    "Union 30": [345, 329, 20, 5, 39, 240, 978],
-    "Union 31": [381, 355, 19, 6, 54, 295, 1110],
-    "Union 32": [351, 274, 12, 6, 40, 303, 986],
-    "Union 33": [191, 139, 7, 4, 15, 167, 523],
-    "Union 34": [376, 381, 9, 4, 35, 227, 1032],
-    "Union 35": [322, 404, 9, 0, 33, 232, 1e3],
-    "Union 36": [227, 301, 9, 2, 35, 160, 734],
-    "Vestal 1": [265, 407, 14, 1, 38, 234, 959],
-    "Vestal 2": [352, 373, 17, 4, 40, 319, 1105],
-    "Vestal 3": [224, 260, 18, 2, 26, 239, 769],
-    "Vestal 4": [386, 333, 15, 7, 39, 332, 1112],
-    "Vestal 5": [311, 191, 10, 4, 20, 210, 746],
-    "Vestal 6": [419, 372, 12, 2, 44, 241, 1090],
-    "Vestal 7": [377, 351, 19, 2, 47, 299, 1095],
-    "Vestal 8": [367, 318, 17, 2, 47, 295, 1046],
-    "Vestal 9": [432, 256, 8, 3, 47, 301, 1047],
-    "Vestal 10": [325, 204, 4, 4, 25, 256, 818],
-    "Vestal 11": [1249, 247, 10, 10, 20, 841, 2377],
-    "Vestal 12": [1016, 293, 8, 2, 10, 836, 2165],
-    "Vestal 13": [351, 540, 23, 5, 45, 320, 1284],
-    "Vestal 14": [312, 424, 18, 4, 45, 285, 1088],
-    "Vestal 15": [318, 306, 5, 2, 24, 260, 915],
-    "Vestal 16": [318, 360, 12, 0, 42, 237, 969],
-    "Vestal 17": [103, 165, 3, 1, 27, 101, 400],
-    "Vestal 18": [650, 344, 12, 3, 37, 402, 1448],
-    "Windsor 1": [255, 578, 32, 3, 33, 272, 1173],
-    "Windsor 2": [235, 510, 27, 2, 53, 306, 1133],
-    "Windsor 3": [262, 609, 26, 5, 53, 277, 1232],
-    "Windsor 4": [153, 263, 9, 4, 28, 151, 608],
-  },
-  villages: {
-    "Village of Endicott": [2976, 2079, 122, 75, 275, 2433, 7960],
-    "Village of Johnson City": [3516, 2552, 131, 84, 339, 2784, 9406],
-    "Village of Port Dickinson": [403, 352, 24, 3, 41, 284, 1107],
-    "Village of Windsor": [153, 263, 9, 4, 28, 151, 608],
-    "Village of Deposit": [110, 294, 6, 1, 28, 113, 552],
-    "Village of Lisle": [42, 124, 3, 1, 11, 54, 235],
-    "Village of Whitney Point": [143, 294, 10, 4, 30, 160, 641],
-  },
-  legislative: {
-    1: [2303, 4463, 173, 50, 374, 2449, 9812],
-    2: [2119, 4074, 155, 46, 363, 2180, 8937],
-    3: [2106, 3265, 131, 40, 373, 1896, 7811],
-    4: [4560, 2007, 74, 37, 213, 3345, 10236],
-    5: [3303, 3711, 155, 24, 398, 2729, 10320],
-    6: [3062, 2350, 123, 70, 323, 2542, 8470],
-    7: [2997, 3446, 175, 64, 368, 2558, 9608],
-    8: [3766, 3574, 158, 47, 411, 2610, 10566],
-    9: [1968, 4354, 172, 52, 406, 2260, 9212],
-    10: [3402, 3522, 142, 47, 437, 2392, 9942],
-    11: [3109, 1967, 79, 83, 283, 2213, 7734],
-    12: [3170, 2878, 166, 44, 352, 2393, 9003],
-    13: [3698, 1402, 80, 94, 249, 2197, 7720],
-    14: [2794, 1149, 68, 147, 223, 2142, 6523],
-    15: [3723, 1995, 96, 100, 291, 2212, 8417],
-  },
-  assembly: {
-    121: [22938, 39256, 1691, 452, 3902, 23963, 92202],
-    123: [34095, 23398, 1079, 718, 3056, 24494, 86840],
-    124: [24302, 38859, 1619, 454, 3794, 24072, 93100],
-    131: [26853, 37260, 2193, 507, 3532, 27496, 97841],
-  },
-  senate: {
-    51: [68758, 85081, 4756, 1310, 8336, 62159, 230400],
-    52: [86650, 55911, 2552, 1545, 7104, 57001, 210763],
-  },
-  congressional: { 19: [193141, 172075, 10684, 4041, 20282, 153127, 553350] },
-};
-function toEnrollment(row) {
-  if (!row) return null;
-  const [dem, rep, con, wor, oth, blank, total] = row;
-  return {
-    dem,
-    rep,
-    con,
-    wor,
-    oth,
-    blank,
-    total,
-  };
-}
-function getEnrollment(kind, key) {
-  const table = RAW[kind];
-  return toEnrollment(table?.[key] ?? table?.[Number(key)]);
-}
-function getMunicipalityEnrollment(municipality) {
-  const prefix = `${municipality} `;
-  const rows = Object.entries(RAW.electionDistricts)
-    .filter(([name]) => name.startsWith(prefix))
-    .map(([, row]) => row);
-  if (!rows.length) return null;
-  return toEnrollment(
-    rows.reduce((sum, row) => sum.map((count, i) => count + row[i]), [0, 0, 0, 0, 0, 0, 0]),
-  );
 }
 
 // ── mergeBoundaries ──
