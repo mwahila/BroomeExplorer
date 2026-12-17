@@ -551,6 +551,7 @@ var RAW = {
     "City 27": [476, 309, 30, 11, 44, 338, 1208],
     "City 28": [240, 93, 2, 17, 20, 201, 573],
     "City 29": [15, 11, 0, 0, 3, 7, 36],
+    "City 30": [0, 0, 0, 0, 0, 0, 0],
     "Colesville 1": [342, 849, 42, 10, 71, 444, 1758],
     "Colesville 2": [278, 813, 28, 7, 62, 413, 1601],
     "Conklin 1": [215, 369, 15, 5, 55, 233, 892],
@@ -982,6 +983,13 @@ function FeaturePopup({ feature, onClose }) {
                         }),
                     ],
                   }),
+                  ((feature.layerKey === "electionDistricts" && feature.name === "City 30") ||
+                    (feature.layerKey === "council" && feature.elections?.includes(30))) &&
+                    (0, import_jsx_runtime.jsx)("p", {
+                      className: "text-xs text-muted-foreground",
+                      children:
+                        "The November 2026 state report omits City 30. This map counts it as zero registered voters.",
+                    }),
                   feature.partyBreakdown &&
                     (0, import_jsx_runtime.jsx)("div", {
                       className: "pl-5 space-y-0.5",
