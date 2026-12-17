@@ -14,6 +14,7 @@ const __vite__mapDeps = (
 ) => i.map((i) => d[i]);
 import { __toESM } from "./rolldown-runtime.js";
 import {
+  AnimatePresence,
   BrowserRouter,
   J,
   MotionConfig,
@@ -762,34 +763,37 @@ function RouteFrame() {
   const location = useLocation();
   const back = useNavigationType() === "POP";
   const reduce = useReducedMotion();
-  const slide = import_react.useMemo(
-    () => (reduce ? { x: 0 } : { x: [back ? -20 : 20, 0] }),
-    [location.key, back, reduce],
-  );
-  return (0, import_jsx_runtime.jsx)(motion.main, {
+  return (0, import_jsx_runtime.jsx)(AnimatePresence, {
     initial: false,
-    animate: slide,
-    transition: { duration: reduce ? 0 : 0.2 },
-    children: (0, import_jsx_runtime.jsx)(import_react.Suspense, {
-      fallback: (0, import_jsx_runtime.jsx)("div", {
-        role: "status",
-        className: "startup",
-        children: "Loading map…",
-      }),
-      children: (0, import_jsx_runtime.jsxs)(Routes, {
-        location,
-        children: [
-          (0, import_jsx_runtime.jsx)(Route, {
-            path: "/",
-            element: (0, import_jsx_runtime.jsx)(MapExplorer, {}),
+    children: (0, import_jsx_runtime.jsx)(
+      motion.main,
+      {
+        initial: reduce ? false : { x: back ? -20 : 20 },
+        animate: { x: 0 },
+        transition: { duration: reduce ? 0 : 0.2 },
+        children: (0, import_jsx_runtime.jsx)(import_react.Suspense, {
+          fallback: (0, import_jsx_runtime.jsx)("div", {
+            role: "status",
+            className: "startup",
+            children: "Loading map…",
           }),
-          (0, import_jsx_runtime.jsx)(Route, {
-            path: "*",
-            element: (0, import_jsx_runtime.jsx)(PageNotFound, {}),
+          children: (0, import_jsx_runtime.jsxs)(Routes, {
+            location,
+            children: [
+              (0, import_jsx_runtime.jsx)(Route, {
+                path: "/",
+                element: (0, import_jsx_runtime.jsx)(MapExplorer, {}),
+              }),
+              (0, import_jsx_runtime.jsx)(Route, {
+                path: "*",
+                element: (0, import_jsx_runtime.jsx)(PageNotFound, {}),
+              }),
+            ],
           }),
-        ],
-      }),
-    }),
+        }),
+      },
+      location.pathname,
+    ),
   });
 }
 var AuthenticatedApp = () => {

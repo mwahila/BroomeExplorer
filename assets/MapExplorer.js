@@ -2948,6 +2948,23 @@ function useExplorerNavigation() {
       true,
     );
   };
+  const clearSelection = (layer) => {
+    const matches = (entry) => entry.feature && (!layer || entry.feature.layer === layer);
+    if (!matches(view) && !Object.values(stacks).some((entries) => entries.some(matches))) return;
+    const history = Object.fromEntries(
+      Object.entries(stacks).map(([tab, entries]) => [
+        tab,
+        entries.filter((entry) => !matches(entry)),
+      ]),
+    );
+    const next = matches(view)
+      ? {
+          ...view,
+          feature: null,
+        }
+      : view;
+    write(next, history, true);
+  };
   return {
     view,
     select: (0, import_react.useCallback)(
@@ -2964,6 +2981,7 @@ function useExplorerNavigation() {
       [location],
     ),
     switchTab,
+    clearSelection,
     back,
     open: (tab) =>
       enter({
@@ -3163,7 +3181,7 @@ function MapExplorer() {
     layerKey: feature.layer,
   };
   const toggle = (key) => {
-    if (key === feature?.layer) nav.back();
+    if (activeLayers.includes(key)) nav.clearSelection(key);
     setActive(
       activeLayers.includes(key) ? activeLayers.filter((x) => x !== key) : [...activeLayers, key],
     );
@@ -3285,7 +3303,7 @@ function MapExplorer() {
             layers,
             selectedFeature: selected,
             onSelect: nav.select,
-            onClose: nav.back,
+            onClose: () => nav.clearSelection(),
             searchResult: result,
           }),
           !mobile && legend,
