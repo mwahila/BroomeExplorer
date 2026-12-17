@@ -2177,17 +2177,68 @@ body {
 :root {
   --map-canvas: #e9e9e9;
   --map-filter: none;
+  --label-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
+  --edge-casing: #fff;
+  --edge-width: 5px;
+  --edge-ink: #6b7280;
 }
 .dark {
   --map-canvas: #171d26;
+  --label-shadow: 0 1px 2px #050a12, 0 0 1px #050a12;
+  --edge-casing: #080e18;
+  --edge-width: 4px;
+  --edge-ink: #b0bdca;
+  --label-white: 72%;
   --map-filter: invert(100%) hue-rotate(180deg) contrast(95%);
 }
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
     --map-canvas: #171d26;
+    --label-shadow: 0 1px 2px #050a12, 0 0 1px #050a12;
+    --edge-casing: #080e18;
+    --edge-width: 4px;
+    --edge-ink: #b0bdca;
+    --label-white: 72%;
     --map-filter: invert(100%) hue-rotate(180deg) contrast(95%);
   }
 }
+/* Keep labels separate from the tile filter and preserve each layer's hue. */
+.boundary-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: -moz-max-content;
+  width: max-content;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  color: var(--boundary-color);
+  text-shadow: var(--label-shadow);
+}
+.dark .boundary-label {
+  color: #eef3fa;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .boundary-label {
+    color: #eef3fa;
+  }
+}
+@supports (color: color-mix(in srgb, white, black)) {
+  :root .map-stage .leaflet-container .boundary-label {
+    color: color-mix(in srgb, white var(--label-white, 0%), var(--boundary-color));
+  }
+}
+.county-casing {
+  stroke: var(--edge-casing);
+  stroke-width: var(--edge-width);
+}
+.county-edge {
+  stroke: var(--edge-ink);
+}
+
 .leaflet-tile-pane {
   filter: var(--map-filter);
 }

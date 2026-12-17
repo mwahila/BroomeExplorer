@@ -1086,11 +1086,13 @@ function CountyOutline({ municipalities }) {
   return (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, {
     children: [
       (0, import_jsx_runtime.jsx)(Polygon, {
+        className: "county-casing",
         positions: ring,
         pathOptions: HALO,
         interactive: false,
       }),
       (0, import_jsx_runtime.jsx)(Polygon, {
+        className: "county-edge",
         positions: ring,
         pathOptions: LINE,
         interactive: false,
@@ -1360,20 +1362,7 @@ function makeLabelIcon(text, color) {
   const safe = text.replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return import_leaflet_src.default.divIcon({
     className: "",
-    html: `<div style="
-      position:absolute;
-      left:0;
-      top:0;
-      width:max-content;
-      font-size:14px;
-      font-weight:600;
-      color:${color};
-      text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff;
-      white-space:nowrap;
-      pointer-events:none;
-      line-height:1.2;
-      transform:translate(-50%,-50%);
-    ">${safe}</div>`,
+    html: `<div class="boundary-label" style="--boundary-color:${color}">${safe}</div>`,
     iconSize: [0, 0],
     iconAnchor: [0, 0],
   });
