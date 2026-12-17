@@ -2798,8 +2798,11 @@ main,
   font-size: 14px;
   line-height: 1.25;
 }
-.map-credit span {
-  display: block;
+.map-credit a {
+  pointer-events: auto;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
 }
 .file\:border-0::file-selector-button {
   border-width: 0px;

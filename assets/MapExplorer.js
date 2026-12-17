@@ -111,136 +111,111 @@ function ExplorerLogo() {
 // ── useAddressSearch ──
 // src/components/map/useAddressSearch.jsx
 
-var BASE = "https://gis.broomecountyny.gov/arcgis/rest/services/elections/br_elections/MapServer";
-var SCHOOL_BASE =
-  "https://gis.broomecountyny.gov/arcgis/rest/services/br_promise_zone_BUCS/MapServer";
 function titleCase$1(name) {
   return String(name)
     .toLowerCase()
     .replace(/(^|[\s-])([a-z])/g, (_, gap, letter) => gap + letter.toUpperCase());
 }
-async function geocodeAddress(address) {
-  const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`;
-  const json = await (await fetch(url, { headers: { "Accept-Language": "en" } })).json();
-  if (!json.length) throw new Error("Address not found. Try adding 'Broome County, NY'.");
-  return {
-    lat: parseFloat(json[0].lat),
-    lng: parseFloat(json[0].lon),
-    display: json[0].display_name,
-  };
+function inRing(ring, x, y) {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [a, b] = ring[j],
+      [c, d] = ring[i];
+    if (b > y !== d > y && x < a + ((y - b) * (c - a)) / (d - b)) inside = !inside;
+  }
+  return inside;
 }
-async function queryLayerAtPoint(layerId, lat, lng, outFields, nameField, labelFn, base = BASE) {
-  const url = `${base}/${layerId}/query?geometry=${encodeURIComponent(
-    JSON.stringify({
-      x: lng,
-      y: lat,
-      spatialReference: { wkid: 4326 },
-    }),
-  )}&geometryType=esriGeometryPoint&spatialRel=esriSpatialRelIntersects&inSR=4326&outFields=${outFields}&returnGeometry=false&f=json`;
-  const json = await (await fetch(url)).json();
-  if (!json.features?.length) return null;
-  const attrs = json.features[0].attributes;
-  return labelFn(attrs);
+function attributesAt(features, lng, lat) {
+  return features.find(({ geometry: { type, coordinates } }) => {
+    return (type === "MultiPolygon" ? coordinates : [coordinates]).some(
+      ([outer, ...holes]) => inRing(outer, lng, lat) && !holes.some((r) => inRing(r, lng, lat)),
+    );
+  })?.properties;
 }
-async function townForVillage(villageSwis) {
-  const base = Number(String(villageSwis).slice(0, 3)) * 100;
-  const where = encodeURIComponent(`SWIS >= ${base} AND SWIS < ${base + 100} AND TYPE <> 'V'`);
-  return (
-    (
-      await (
-        await fetch(`${BASE}/7/query?where=${where}&outFields=FULLNAME&returnGeometry=false&f=json`)
-      ).json()
-    ).features?.[0]?.attributes?.FULLNAME || null
-  );
-}
-async function isInsideCounty(lat, lng) {
-  const url = `${BASE}/7/query?geometry=${encodeURIComponent(
-    JSON.stringify({
-      x: lng,
-      y: lat,
-      spatialReference: { wkid: 4326 },
-    }),
-  )}&geometryType=esriGeometryPoint&spatialRel=esriSpatialRelIntersects&inSR=4326&outFields=SWIS&returnGeometry=false&f=json`;
-  const json = await (await fetch(url)).json();
-  return Boolean(json.features?.length);
-}
-async function searchAddress(address) {
-  const { lat, lng, display } = await geocodeAddress(address);
-  if (!(await isInsideCounty(lat, lng)))
-    throw new Error(
+async function searchAddress(address, data, failed) {
+  if (!data)
+    throw Error(
+      failed
+        ? "Map boundaries couldn't load. Refresh the page and try again."
+        : "Map boundaries are loading. Try again in a moment.",
+    );
+  const params = new URLSearchParams({
+    format: "json",
+    limit: "1",
+    q: address.trim(),
+  });
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1e4);
+  let matches;
+  try {
+    const response = await fetch("https://nominatim.openstreetmap.org/search?" + params, {
+      headers: { "Accept-Language": "en" },
+      signal: controller.signal,
+    });
+    if (!response.ok) throw Error();
+    matches = await response.json();
+    if (!Array.isArray(matches)) throw Error();
+  } catch {
+    throw Error(
+      "Couldn't reach the OpenStreetMap address service. Check your connection or try again later.",
+    );
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!matches.length) throw Error("Address not found. Try including the town and ZIP code.");
+  const lat = Number(matches[0].lat),
+    lng = Number(matches[0].lon);
+  if (!Number.isFinite(lat) || !Number.isFinite(lng))
+    throw Error("No valid location returned. Try a more specific address.");
+  const at = (key) => attributesAt(data[key], lng, lat);
+  const village = at("villages");
+  const town = village
+    ? data.towns.find((f) => Math.floor(f.properties.SWIS / 100) === Math.floor(village.SWIS / 100))
+        ?.properties
+    : at("towns");
+  if (!town && !village)
+    throw Error(
       "That address is outside of Broome County. Please search for an address within Broome County, NY.",
     );
-  const [
-    municipality,
-    village,
-    electionDistrict,
-    legislative,
-    schoolDistrict,
-    assembly,
-    senate,
-    congressional,
-  ] = await Promise.all([
-    queryLayerAtPoint(7, lat, lng, "FULLNAME,TYPE", "FULLNAME", (a) =>
-      a.TYPE !== "V" ? `${a.FULLNAME}` : null,
-    ),
-    queryLayerAtPoint(7, lat, lng, "FULLNAME,TYPE,SWIS", "FULLNAME", (a) =>
-      a.TYPE === "V"
-        ? {
-            name: a.FULLNAME,
-            swis: a.SWIS,
-          }
-        : null,
-    ),
-    queryLayerAtPoint(
-      1,
-      lat,
-      lng,
-      "FULLNAME,ED,MUNI",
-      "FULLNAME",
-      (a) => a.FULLNAME || `ED ${a.ED}`,
-    ),
-    queryLayerAtPoint(3, lat, lng, "DISTRICT", "DISTRICT", (a) => `${a.DISTRICT}`),
-    queryLayerAtPoint(5, lat, lng, "NAME", "NAME", (a) => titleCase$1(a.NAME), SCHOOL_BASE),
-    queryLayerAtPoint(4, lat, lng, "DISTRICT", "DISTRICT", (a) => `${a.DISTRICT}`),
-    queryLayerAtPoint(5, lat, lng, "DISTRICT", "DISTRICT", (a) => `${Number(a.DISTRICT)}`),
-    queryLayerAtPoint(6, lat, lng, "DISTRICT", "DISTRICT", (a) => `NY-${Number(a.DISTRICT)}`),
-  ]);
+  const school = at("schoolDistricts")?.NAME;
+  const senate = at("senate")?.DISTRICT;
+  const congress = at("congressional")?.DISTRICT;
   return {
     lat,
     lng,
-    display,
+    display: matches[0].display_name || address,
     boundaries: [
       {
         layer: "Municipality",
-        value: municipality || (village ? await townForVillage(village.swis) : null),
+        value: town?.FULLNAME,
       },
       {
         layer: "Village",
-        value: village?.name,
+        value: village?.FULLNAME,
       },
       {
         layer: "Election District",
-        value: electionDistrict,
+        value: at("electionDistricts")?.FULLNAME,
       },
       {
         layer: "County Legislature",
-        value: legislative,
+        value: at("legislative")?.DISTRICT,
       },
       {
         layer: "School District",
-        value: schoolDistrict,
+        value: school && titleCase$1(school),
       },
       {
         layer: "State Assembly",
-        value: assembly,
+        value: at("assembly")?.DISTRICT,
       },
       {
         layer: "State Senate",
-        value: senate,
+        value: senate && String(Number(senate)),
       },
       {
         layer: "Congressional District",
-        value: congressional,
+        value: congress && "NY-" + Number(congress),
       },
     ].filter((b) => b.value),
   };
@@ -249,7 +224,7 @@ async function searchAddress(address) {
 // ── AddressSearch ──
 // src/components/map/AddressSearch.jsx
 
-function AddressSearch({ onResult, onClear, result, query, setQuery }) {
+function AddressSearch({ boundaries, boundaryError, onResult, onClear, result, query, setQuery }) {
   const [loading, setLoading] = (0, import_react.useState)(false);
   const [error, setError] = (0, import_react.useState)(null);
   const request = import_react.useRef(0);
@@ -266,7 +241,7 @@ function AddressSearch({ onResult, onClear, result, query, setQuery }) {
     setError(null);
     const id = ++request.current;
     try {
-      const res = await searchAddress(query);
+      const res = await searchAddress(query, boundaries, boundaryError);
       if (id === request.current) onResult(res);
     } catch (err) {
       if (id === request.current) setError(err.message);
@@ -3268,6 +3243,37 @@ function PullArea({ children, feed, offsets, slot }) {
 // ── MapExplorer ──
 // src/pages/MapExplorer.jsx
 
+function MapCredits() {
+  return (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, {
+    children: [
+      "Map data from",
+      " ",
+      (0, import_jsx_runtime.jsx)("a", {
+        href: "https://www.openstreetmap.org/copyright",
+        target: "_blank",
+        rel: "noopener noreferrer",
+        children: "OpenStreetMap",
+      }),
+      ",",
+      " ",
+      (0, import_jsx_runtime.jsx)("a", {
+        href: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer",
+        target: "_blank",
+        rel: "noopener noreferrer",
+        children: "ESRI",
+      }),
+      ",",
+      " ",
+      (0, import_jsx_runtime.jsx)("a", {
+        href: "https://gis.broomecountyny.gov/arcgis/rest/services/elections/br_elections/MapServer",
+        target: "_blank",
+        rel: "noopener noreferrer",
+        children: "Broome County GIS",
+      }),
+      ".",
+    ],
+  });
+}
 function AboutExplorer({ boundaries, compact = false }) {
   const dialog = (0, import_react.useRef)(null);
   return (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, {
@@ -3324,28 +3330,15 @@ function AboutExplorer({ boundaries, compact = false }) {
                 className: "map-sources",
                 "aria-label": "Map sources",
                 children: [
-                  (0, import_jsx_runtime.jsxs)("div", {
-                    children: [
-                      "Background map ·",
-                      " ",
-                      (0, import_jsx_runtime.jsx)("a", {
-                        href: "https://www.esri.com/",
-                        target: "_blank",
-                        rel: "noopener noreferrer",
-                        children: "Powered by Esri",
-                      }),
-                    ],
+                  (0, import_jsx_runtime.jsx)("div", {
+                    children: (0, import_jsx_runtime.jsx)(MapCredits, {}),
                   }),
                   (0, import_jsx_runtime.jsxs)("div", {
+                    className: "mt-2",
                     children: [
-                      "Esri Light Gray Canvas · HERE, Garmin, ©",
-                      " ",
-                      (0, import_jsx_runtime.jsx)("a", {
-                        href: "https://www.openstreetmap.org/copyright",
-                        target: "_blank",
-                        rel: "noopener noreferrer",
-                        children: "OpenStreetMap contributors",
-                      }),
+                      "Powered by Esri Light Gray Canvas",
+                      (0, import_jsx_runtime.jsx)("br", {}),
+                      "© Esri, HERE, Garmin, © OpenStreetMap contributors",
                     ],
                   }),
                   boundaries?.pulledAt &&
@@ -3443,6 +3436,8 @@ function MapExplorer() {
     setRevision((v) => v + 1);
   };
   const search = (0, import_jsx_runtime.jsx)(AddressSearch, {
+    boundaries: feed.data,
+    boundaryError: feed.error,
     query,
     setQuery,
     result,
@@ -3541,14 +3536,9 @@ function MapExplorer() {
             onClose: () => nav.clearSelection(),
             searchResult: result,
           }),
-          (0, import_jsx_runtime.jsxs)("div", {
+          (0, import_jsx_runtime.jsx)("div", {
             className: "map-credit",
-            children: [
-              "Background map · Powered by Esri",
-              (0, import_jsx_runtime.jsx)("span", {
-                children: "© Esri, HERE, Garmin, © OpenStreetMap contributors",
-              }),
-            ],
+            children: (0, import_jsx_runtime.jsx)(MapCredits, {}),
           }),
           !mobile && legend,
           mobile &&
