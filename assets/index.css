@@ -2173,9 +2173,28 @@ body {
   animation-timing-function: linear;
 }
 
+/* Theme only the Esri tiles. Leaflet keeps boundaries, pins and controls in separate panes. */
+:root {
+  --map-canvas: #e9e9e9;
+  --map-filter: none;
+}
+.dark {
+  --map-canvas: #171d26;
+  --map-filter: invert(100%) hue-rotate(180deg) contrast(95%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --map-canvas: #171d26;
+    --map-filter: invert(100%) hue-rotate(180deg) contrast(95%);
+  }
+}
+.leaflet-tile-pane {
+  filter: var(--map-filter);
+}
+
 /* Map background and tooltips */
 .leaflet-container {
-  background: hsl(222, 25%, 12%) !important;
+  background: var(--map-canvas) !important;
   font-family: var(--font-inter) !important;
 }
 

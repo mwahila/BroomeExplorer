@@ -901,7 +901,7 @@ function FeaturePopup({ feature, onClose }) {
               (0, import_jsx_runtime.jsxs)("div", {
                 className: "text-xs",
                 children: [
-                  "Density ",
+                  "Population density: ",
                   feature.densityLabel,
                   feature.densityNote &&
                     (0, import_jsx_runtime.jsx)("div", { children: feature.densityNote }),
